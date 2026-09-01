@@ -21,8 +21,9 @@
 //! CBOR) enclosing the ZeWIF tag ([`ZEWIF_TAG`]) enclosing a `[version,
 //! payload]` array. The version is [`ZEWIF_VERSION_1`]; the payload is the
 //! deterministic CBOR encoding conforming to the CDDL schema in
-//! `docs/draft-nuttycom-zewif.md`. Individual types encode and decode via
-//! [`minicbor`].
+//! `docs/zewif.cddl`, specified by the draft ZIP under review as
+//! <https://github.com/zcash/zips/pull/1337>. Individual types encode and
+//! decode via [`minicbor`].
 
 // Macros
 mod blob_macro;

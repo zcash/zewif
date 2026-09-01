@@ -2,7 +2,8 @@ use minicbor::{Decode, Encode};
 
 use crate::BlockHeight;
 
-/// A contiguous range of fully-scanned block heights (inclusive on both ends).
+/// A half-open range of fully-scanned block heights: the start height is
+/// scanned, the end height is not.
 ///
 /// Used to track which portions of the blockchain have been scanned for a
 /// given account, allowing an importing wallet to skip already-scanned ranges
@@ -22,10 +23,12 @@ impl ScanRange {
         Self { start, end }
     }
 
+    /// Returns the lowest scanned height in the range.
     pub fn start(&self) -> BlockHeight {
         self.start
     }
 
+    /// Returns the height immediately above the highest scanned height.
     pub fn end(&self) -> BlockHeight {
         self.end
     }

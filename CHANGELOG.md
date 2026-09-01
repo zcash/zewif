@@ -7,6 +7,14 @@ and this library adheres to Rust's notion of
 
 ## [Unreleased]
 
+### Changed
+- `ScanRange` is now half-open: `ScanRange::end` is the height immediately
+  above the highest scanned height, rather than the highest scanned height
+  itself. Callers constructing a range that ends at height `h` inclusive must
+  pass `h + 1`; callers reading `end` to obtain the last scanned height must
+  subtract 1. The encoding is unchanged, so documents produced by earlier
+  revisions decode with every scanned range one block short.
+
 ## [1.0.0-rc.3] 2026-07-17
 
 ### Changed
