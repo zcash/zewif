@@ -133,16 +133,17 @@ Each `Transaction` carries:
 ### Scan ranges
 
 Each account tracks which block ranges have been fully scanned via a list of
-`ScanRange` values (inclusive start and end heights). This allows an importing
-wallet to identify gaps in scanning history and avoid re-scanning blocks that
-have already been processed. Scan ranges are per-account because different
+`ScanRange` values (half-open: the start height is scanned, the end height is
+not). This allows an importing wallet to identify gaps in scanning history and
+avoid re-scanning blocks that have already been processed. Scan ranges are per-account because different
 accounts may have different birthday heights and scanning histories.
 
 ## Serialization Format
 
 ZeWIF serializes to deterministic CBOR ([RFC 8949] §4.2 Core Deterministic
 Encoding) under the normative CDDL schema in
-[`docs/draft-nuttycom-zewif.md`](docs/draft-nuttycom-zewif.md). Records are
+[`docs/zewif.cddl`](docs/zewif.cddl). The schema and the conventions below are
+specified by the draft ZIP under review as [zcash/zips#1337]. Records are
 CBOR maps with small integer keys (the COSE/CWT convention), enumerations
 without payload are bare unsigned integers, and tagged unions are
 `[variant-id, body?]` arrays. Individual types encode and decode via
@@ -164,6 +165,7 @@ This structure provides:
   that can be independently encrypted or omitted entirely.
 
 [RFC 8949]: https://www.rfc-editor.org/rfc/rfc8949
+[zcash/zips#1337]: https://github.com/zcash/zips/pull/1337
 
 ## Protocol Support
 

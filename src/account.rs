@@ -60,10 +60,20 @@ pub struct Account {
     #[n(5)]
     birthday_chain_state: Option<ChainState>,
 
-    /// Height (exclusive) up to which scanning of this account's history
-    /// counts as recovery rather than regular scanning; typically the chain
-    /// tip at the time recovery was initiated (maps to zcash_client_sqlite
-    /// accounts.recover_until_height).
+    /// The chain height at which this account's data was imported into the
+    /// exporting wallet.
+    ///
+    /// This records when the account entered the wallet. It says nothing
+    /// about the chain, is not recoverable from the chain, and has no
+    /// consensus meaning. An importer can use it to separate historical
+    /// catch-up — from `birthday_height` up to, but not including, this
+    /// height — from following the chain tip, so that restore progress is
+    /// reported apart from ongoing sync progress.
+    ///
+    /// This is the `import-height` field of the schema. It maps to
+    /// zcash_client_sqlite `accounts.recover_until_height`, which the
+    /// reference wallet sets to the chain tip observed when the account was
+    /// imported; the accessors here keep that name for compatibility.
     #[n(6)]
     recover_until_height: Option<BlockHeight>,
 
@@ -176,10 +186,14 @@ impl Account {
         self.birthday_chain_state = Some(chain_state);
     }
 
+    /// Returns the chain height at which this account was imported into the
+    /// exporting wallet, if the exporter recorded one.
     pub fn recover_until_height(&self) -> Option<BlockHeight> {
         self.recover_until_height
     }
 
+    /// Records the chain height at which this account was imported into the
+    /// exporting wallet.
     pub fn set_recover_until_height(&mut self, height: BlockHeight) {
         self.recover_until_height = Some(height);
     }

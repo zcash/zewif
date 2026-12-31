@@ -1,6 +1,7 @@
 //! Validates the CBOR emitted by this crate against the normative CDDL
-//! schema in `docs/zewif.cddl` (kept in lockstep with the ZIP draft by
-//! `tests/schema_sync.rs`).
+//! schema in `docs/zewif.cddl`, the machine-readable copy of the schema
+//! specified by the draft ZIP under review as
+//! <https://github.com/zcash/zips/pull/1337>.
 //!
 //! The document under test is a deterministically constructed [`Zewif`]
 //! value exercising every schema production reachable through the crate's

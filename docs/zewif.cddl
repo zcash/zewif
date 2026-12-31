@@ -38,6 +38,13 @@ regtest-params = {
                                 ; each network upgrade active on the chain
 }
 
+; import-height records when an account entered the exporting wallet, rather
+; than anything about the chain: it is the height the exporter observed at
+; the time the account's key material was imported or restored. It is not
+; recoverable from the chain and has no consensus meaning. An importer MAY
+; use it to separate historical catch-up (from birthday-height up to, but
+; not including, import-height) from following the chain tip, so that
+; restore progress can be reported apart from ongoing sync progress.
 account = {
   0: tstr,                      ; name (may be empty; no uniqueness semantics)
   1: account-viewing-key,
@@ -46,17 +53,16 @@ account = {
   ? 4: bytes32,                 ; birthday-block: hash of the block at
                                 ; birthday-height
   ? 5: chain-state,             ; birthday-chain-state: tree state at the end
-                                ; of a block strictly BEFORE birthday-height
-                                ; (canonically the immediately preceding
-                                ; block); scanning begins at the following
-                                ; block
-  ? 6: height,                  ; recover-until-height (exclusive): scanning
-                                ; below this height counts as recovery
+                                ; of the block immediately BEFORE birthday-height;
+                                ; scanning begins at the following block
+  ? 6: height,                  ; import-height: the chain height at which
+                                ; this account's data was imported into the
+                                ; exporting wallet
   ? 7: account-purpose,
   ? 8: tstr,                    ; provenance: free-form key-material origin
                                 ; tag, e.g. "zcashd_mnemonic"
   9: [* scan-range],            ; fully-scanned ranges
-  10: [* address],
+  10: [* address],               ; addresses belonging to the account
   11: {* txid => [* received-output]},  ; received outputs by transaction
   12: {* txid => [* sent-output]},      ; sent outputs by transaction
   ? 13: extensions,
@@ -65,8 +71,8 @@ account = {
 account-viewing-key = [0, ufvk]                ; ZIP 316 UFVK
                     / [1, sapling-extfvk]      ; standalone Sapling extfvk
                     / [2, sprout-vk]           ; Sprout viewing key
-                    / [3]                      ; transparent address set
-                                               ; (legacy zcashd)
+                    / [3]                      ; an indicator that this is a set of transparent addresses
+                                               ; derived from system randomness (legacy zcashd)
 
 ; Viewing keys are carried in their canonical string encodings, which
 ; embed a checksum plus type and network discrimination.
@@ -104,6 +110,7 @@ frontier = [0]                  ; the tree is empty as of the block
                                 ; subtree it completes — may be added as a
                                 ; future variant under a fresh identifier
 
+; non-empty note commitment tree frontier encoded as in `incrementalmerkletree`
 frontier-data = {
   0: uint,                      ; position: 0-based index of the most
                                 ; recently appended leaf
@@ -115,7 +122,7 @@ frontier-data = {
 
 scan-range = {
   0: height,                    ; start (inclusive)
-  1: height,                    ; end (inclusive)
+  1: height,                    ; end (exclusive)
 }
 
 address = {
@@ -177,7 +184,7 @@ transaction = {
   ? 9: extensions,
 }
 
-transaction-data = [0, raw-tx-data]
+transaction-data = [0, raw-tx-data]    ; preferred to compact transaction data if available
                  / [1, compact-tx-data]
 
 raw-tx-data = { 0: bstr }       ; canonical Zcash transaction encoding
