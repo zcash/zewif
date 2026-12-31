@@ -14,6 +14,10 @@ and this library adheres to Rust's notion of
   pass `h + 1`; callers reading `end` to obtain the last scanned height must
   subtract 1. The encoding is unchanged, so documents produced by earlier
   revisions decode with every scanned range one block short.
+- Migrated to `age` 0.13. Under the `encryption` feature flag, the `age` types
+  in `SecretStore::encrypt`, `EncryptedStore::decrypt`, `Secrets::decrypt`,
+  `Error::SecretStoreEncryption` and `Error::SecretStoreDecryption` are now
+  those of `age` 0.13.
 
 ## [1.0.0-rc.3] 2026-07-17
 

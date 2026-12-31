@@ -244,8 +244,8 @@ impl SecretStore {
     /// Encrypts the CBOR encoding of this secret store to the given age
     /// recipients.
     ///
-    /// The choice of recipients (passphrase-derived or X25519) is the
-    /// caller's; the document carries only the resulting ciphertext.
+    /// The caller chooses the recipients, for example passphrase-derived or
+    /// post-quantum hybrid. The document carries only the resulting ciphertext.
     pub fn encrypt<'a>(
         &self,
         recipients: impl Iterator<Item = &'a dyn age::Recipient>,
@@ -472,7 +472,7 @@ mod tests {
             store
         }
 
-        fn encrypt_to(store: &SecretStore, identity: &age::x25519::Identity) -> EncryptedStore {
+        fn encrypt_to(store: &SecretStore, identity: &age::pq::Identity) -> EncryptedStore {
             let recipient = identity.to_public();
             store
                 .encrypt(iter::once(&recipient as &dyn age::Recipient))
@@ -482,7 +482,7 @@ mod tests {
         #[test]
         fn encrypt_decrypt_roundtrip() {
             let store = sample_store();
-            let identity = age::x25519::Identity::generate();
+            let identity = age::pq::Identity::generate();
             let encrypted = encrypt_to(&store, &identity);
 
             let decrypted = encrypted
@@ -494,7 +494,7 @@ mod tests {
         #[test]
         fn secrets_decrypt() {
             let store = sample_store();
-            let identity = age::x25519::Identity::generate();
+            let identity = age::pq::Identity::generate();
 
             let encrypted = Secrets::Encrypted(encrypt_to(&store, &identity));
             let decrypted = encrypted
@@ -510,8 +510,8 @@ mod tests {
         #[test]
         fn decrypt_with_wrong_identity_fails() {
             let store = sample_store();
-            let identity = age::x25519::Identity::generate();
-            let wrong_identity = age::x25519::Identity::generate();
+            let identity = age::pq::Identity::generate();
+            let wrong_identity = age::pq::Identity::generate();
             let encrypted = encrypt_to(&store, &identity);
 
             let result = encrypted.decrypt(iter::once(&wrong_identity as &dyn age::Identity));
