@@ -51,12 +51,11 @@ pub struct Account {
     #[n(4)]
     birthday_block: Option<BlockHash>,
 
-    /// Tree state at the end of a block strictly before `birthday_height`
-    /// — canonically the block immediately preceding it. Scanning begins at
-    /// the following block, so a state at `birthday_height` itself would
-    /// cause the birthday block to be skipped (maps to librustzcash
-    /// `AccountBirthday` prior_chain_state). Exporters without chain access
-    /// omit it.
+    /// Tree state at the end of the block immediately before
+    /// `birthday_height`. Scanning begins at the following block, so a state
+    /// at `birthday_height` itself would cause the birthday block to be
+    /// skipped (maps to librustzcash `AccountBirthday` prior_chain_state).
+    /// Exporters without chain access omit it.
     #[n(5)]
     birthday_chain_state: Option<ChainState>,
 
