@@ -7,17 +7,26 @@ and this library adheres to Rust's notion of
 
 ## [Unreleased]
 
+## [1.0.0-rc.4] - 2026-12-31
+
 ### Changed
+- Migrated to `age` 0.13. Under the `encryption` feature flag, the `age` types
+  in `SecretStore::encrypt`, `EncryptedStore::decrypt`, `Secrets::decrypt`,
+  `Error::SecretStoreEncryption` and `Error::SecretStoreDecryption` are now
+  those of `age` 0.13.
 - `ScanRange` is now half-open: `ScanRange::end` is the height immediately
   above the highest scanned height, rather than the highest scanned height
   itself. Callers constructing a range that ends at height `h` inclusive must
   pass `h + 1`; callers reading `end` to obtain the last scanned height must
   subtract 1. The encoding is unchanged, so documents produced by earlier
   revisions decode with every scanned range one block short.
-- Migrated to `age` 0.13. Under the `encryption` feature flag, the `age` types
-  in `SecretStore::encrypt`, `EncryptedStore::decrypt`, `Secrets::decrypt`,
-  `Error::SecretStoreEncryption` and `Error::SecretStoreDecryption` are now
-  those of `age` 0.13.
+- `Account::recover_until_height` is now the chain height at which the
+  account's data was imported into the exporting wallet. It was previously the
+  height, exclusive, below which scanning counts as recovery. The encoding is
+  unchanged.
+- `Account::birthday_chain_state` must now be the tree state at the end of the
+  block immediately before the birthday height. The state of any earlier block
+  was previously permitted.
 
 ## [1.0.0-rc.3] 2026-07-17
 
