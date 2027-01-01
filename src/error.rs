@@ -60,7 +60,7 @@ pub enum Error {
     /// Encryption of a secret store to the requested age recipients failed.
     #[cfg(feature = "encryption")]
     #[error("Secret store encryption failed: {0}")]
-    SecretStoreEncryption(#[from] age::EncryptError),
+    SecretStoreEncryption(#[source] Box<age::EncryptError>),
 
     /// Decryption of an encrypted secret store failed.
     #[cfg(feature = "encryption")]
@@ -71,6 +71,13 @@ pub enum Error {
     #[cfg(feature = "encryption")]
     #[error("Secret store decoding failed: {0}")]
     SecretStoreDecode(#[source] minicbor::decode::Error),
+}
+
+#[cfg(feature = "encryption")]
+impl From<age::EncryptError> for Error {
+    fn from(error: age::EncryptError) -> Self {
+        Self::SecretStoreEncryption(Box::new(error))
+    }
 }
 
 impl From<Infallible> for Error {
