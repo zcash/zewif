@@ -7,6 +7,9 @@ and this library adheres to Rust's notion of
 
 ## [Unreleased]
 
+### Changed
+- `Error::SecretStoreEncryption` now holds a `Box<age::EncryptError>`.
+
 ## [1.0.0-rc.4] - 2026-12-31
 
 ### Changed
